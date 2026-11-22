@@ -1,0 +1,113 @@
+=========================================
+
+POJEDYNEK FILMOWY - INSTRUKCJA URUCHOMIENIA
+
+=========================================
+
+
+
+1. POBRANIE PROJEKTU Z GITHUBA
+
+- Wejdź na swoje repozytorium na GitHubie.
+
+- Kliknij zielony przycisk "<> Code" -> "Download ZIP".
+
+- Kliknij pobrany plik prawym przyciskiem myszy -> "Wyodrębnij wszystkie..." (np. na Pulpit).
+
+
+
+2. OTWARCIE W VS CODE
+
+- Uruchom Visual Studio Code.
+
+- Kliknij: File -> Open Folder... (Plik -> Otwórz folder...).
+
+- Wybierz rozpakowany folder "PojedynekFilmowy-main".
+
+
+
+3. URUCHOMIENIE BACKENDU (TERMINAL 1)
+
+- Otwórz terminal w VS Code (Ctrl + ~ lub menu Terminal -> New Terminal).
+
+- Wpisuj i zatwierdzaj Enterem po kolei:
+
+
+
+cd backend
+
+pip install -r requirements.txt
+
+python -m uvicorn server:app --reload
+
+
+
+* Poczekaj, aż pojawi się napis "Uvicorn running on http://127.0.0.1:8000" oraz "Application startup complete".
+
+* NIE ZAMYKAJ tego terminala!
+
+
+
+4. URUCHOMIENIE GRY / FRONTENDU (TERMINAL 2)
+
+- Kliknij ikonę "+" w prawym górnym rogu panelu terminala, żeby otworzyć drugą kartę.
+
+- Wpisuj i zatwierdzaj Enterem po kolei:
+
+
+
+cd frontend
+
+npm install
+
+npx expo start
+
+
+
+* Gdy pojawi się duży kod QR, wciśnij klawisz "w" na klawiaturze.
+
+* Gra automatycznie otworzy się w przeglądarce!
+
+
+
+=========================================
+
+KOŁO RATUNKOWE (GDYBY COŚ WYSKOCZYŁO W SZKOLE)
+
+=========================================
+
+
+
+A) Błąd PowerShell ("running scripts is disabled on this system"):
+
+Użyj wersji z dopiskiem .cmd zamiast zwykłych komend:
+
+
+
+npm.cmd install
+
+npx.cmd expo start
+
+
+
+(Możesz też spróbować odblokować skrypty komendą:
+
+Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned)
+
+
+
+B) Błąd, że "pip" nie jest rozpoznawany:
+
+Zamiast "pip install -r requirements.txt" wpisz:
+
+
+
+python -m pip install -r requirements.txt
+
+
+
+C) Sprawdzenie, czy na szkolnym komputerze są potrzebne programy:
+
+python --version
+
+node -v

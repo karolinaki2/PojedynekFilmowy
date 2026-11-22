@@ -1,22 +1,30 @@
 from fastapi import FastAPI, APIRouter, HTTPException
-from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-import os
+import json
+import uuid
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, BeforeValidator, ConfigDict
-from typing import List, Optional, Annotated
+from pydantic import BaseModel
+from typing import List, Optional
 from datetime import datetime, timezone
 
 ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
-
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+DATA_FILE = ROOT_DIR / "duels.json"
 
 app = FastAPI()
+
+
+def load_duels() -> List[dict]:
+    if not DATA_FILE.exists():
+        return []
+    try:
+        return json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+
+
+def save_duels(duels: List[dict]) -> None:
+    DATA_FILE.write_text(json.dumps(duels, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 @app.get("/health", include_in_schema=False)
@@ -26,21 +34,6 @@ async def health():
 
 
 api_router = APIRouter(prefix="/api")
-
-PyObjectId = Annotated[str, BeforeValidator(str)]
-
-
-class BaseDocument(BaseModel):
-    model_config = ConfigDict(populate_by_name=True)
-    id: Optional[PyObjectId] = Field(default=None, alias="_id")
-
-    @classmethod
-    def from_mongo(cls, doc: dict):
-        return cls.model_validate(doc)
-
-    def to_mongo(self) -> dict:
-        data = self.model_dump(by_alias=True, exclude={"id"})
-        return data
 
 
 class PlayerResult(BaseModel):
@@ -64,17 +57,9 @@ class DuelIn(BaseModel):
     winner_movie_id: str
 
 
-class Duel(BaseDocument):
-    players: List[PlayerResult]
-    games: List[GameScore]
-    winner_index: int
-    winner_movie_title: str
-    winner_movie_id: str
+class Duel(DuelIn):
+    id: Optional[str] = None
     created_at: str
-
-
-def serialize(d: Duel) -> dict:
-    return d.model_dump(by_alias=False)
 
 
 @api_router.get("/")
@@ -91,30 +76,36 @@ async def create_duel(payload: DuelIn):
     )
     if bad:
         raise HTTPException(status_code=400, detail="Nieprawidłowe dane pojedynku")
-    duel = Duel(**payload.model_dump(), created_at=datetime.now(timezone.utc).isoformat())
-    res = await db.duels.insert_one(duel.to_mongo())
-    duel.id = str(res.inserted_id)
-    return serialize(duel)
+
+    duel = Duel(
+        id=str(uuid.uuid4()),
+        **payload.model_dump(),
+        created_at=datetime.now(timezone.utc).isoformat(),
+    )
+    duels = load_duels()
+    duels.append(duel.model_dump())
+    save_duels(duels)
+    return duel.model_dump()
 
 
 @api_router.get("/duels")
 async def list_duels():
-    docs = await db.duels.find().sort("created_at", -1).to_list(100)
-    return [serialize(Duel.from_mongo(d)) for d in docs]
+    duels = load_duels()
+    duels.sort(key=lambda d: d.get("created_at", ""), reverse=True)
+    return duels[:100]
 
 
 @api_router.get("/leaderboard")
 async def leaderboard():
-    docs = await db.duels.find().to_list(None)
+    duels = load_duels()
     table: dict = {}
-    for d in docs:
-        duel = Duel.from_mongo(d)
-        for i, p in enumerate(duel.players):
-            key = p.name.strip().lower()
-            row = table.setdefault(key, {"name": p.name.strip(), "wins": 0, "games": 0, "points": 0})
+    for d in duels:
+        for i, p in enumerate(d["players"]):
+            key = p["name"].strip().lower()
+            row = table.setdefault(key, {"name": p["name"].strip(), "wins": 0, "games": 0, "points": 0})
             row["games"] += 1
-            row["points"] += p.score
-            if i == duel.winner_index:
+            row["points"] += p["score"]
+            if i == d["winner_index"]:
                 row["wins"] += 1
     rows = sorted(table.values(), key=lambda r: (-r["wins"], -r["points"]))
     return rows
@@ -141,8 +132,3 @@ app.add_middleware(
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
-
-
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
