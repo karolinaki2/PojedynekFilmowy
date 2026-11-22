@@ -1,0 +1,176 @@
+{
+  "app_name": "Pojedynek Filmowy",
+  "personality": "7 Dark-First Utility",
+  "personality_one_liner": "A sharp, responsive, arcade-style competitive movie picker with tactical split-screen mechanics and neon accents.",
+  "color": {
+    "surface": "#0a0a0c",
+    "onSurface": "#e5e5e7",
+    "surfaceSecondary": "#16161a",
+    "onSurfaceSecondary": "#d1d1d6",
+    "surfaceTertiary": "#222228",
+    "onSurfaceTertiary": "#a3a3a8",
+    "surfaceInverse": "#e5e5e7",
+    "onSurfaceInverse": "#0a0a0c",
+    "brand": "#00e5ff",
+    "brandPrimary": "#00e5ff",
+    "onBrandPrimary": "#000000",
+    "brandSecondary": "#ff007f",
+    "onBrandSecondary": "#ffffff",
+    "brandTertiary": "#1a333a",
+    "onBrandTertiary": "#00e5ff",
+    "success": "#00cc66",
+    "onSuccess": "#00331a",
+    "warning": "#ffaa00",
+    "onWarning": "#332200",
+    "error": "#ff3333",
+    "onError": "#ffffff",
+    "border": "#222228",
+    "borderStrong": "#44444c",
+    "divider": "#16161a",
+    "muted": "#8e8e93",
+    "onBrand": "#000000"
+  },
+  "typography": {
+    "displayFontFamily": "Bebas Neue",
+    "textFontFamily": "DM Sans",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Keep spacing tight and tactical for game HUDs, generous for the swipe movie cards.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": 0,
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use for movie card overlays (genre pills, description box) where content sits over the poster.",
+      "Use for floating action buttons or tab bar when content scrolls behind."
+    ],
+    "dont's": [
+      "Do not use in fast-paced mini-games; rely on solid colors and sharp contrasts for clarity."
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "Swipe",
+      "purpose": "Tinder-like discovery of 40 built-in movies to build the user's liked list.",
+      "states": {
+        "loading": "Centered spinner",
+        "empty": "Illustration of an empty film reel, 'Koniec filmów! (No more movies)', Reset CTA.",
+        "error": "Message 'Błąd wczytywania filmów' + Retry button."
+      },
+      "layout": "Full-screen stacked cards with gesture-driven swipe (Framer Motion / Reanimated). Card fills 90% of screen, containing a full-bleed stylized poster. Gradient scrim (transparent to >70% surfaceInverse) at bottom. Movie metadata (Title, Year, Duration, Genre pills, Cast, short description) in the bottom 40%. Floating action buttons for Like/Reject at bottom edge."
+    },
+    {
+      "name": "Moje filmy",
+      "purpose": "A grid or list archive of all liked movies.",
+      "states": {
+        "loading": "Skeleton grid",
+        "empty": "Icon of a broken heart, 'Nie polubiłeś jeszcze żadnego filmu', Primary CTA to 'Odkrywaj'.",
+        "error": "Readable message + Retry button."
+      },
+      "layout": "2-column grid. Each card width = (screenWidth - 2*md - md)/2. Uses surfaceSecondary background, poster image, and title. 'Wybierz do pojedynku' (Select for duel) action for each."
+    },
+    {
+      "name": "Pojedynek (Setup)",
+      "purpose": "2-player selection screen on one device.",
+      "states": {
+        "loading": "Spinner",
+        "empty": "Not applicable",
+        "error": "Error picking movie + Retry."
+      },
+      "layout": "Vertical split-screen. Top half rotated 180° facing Player 2. Each half has a 'Select Movie' CTA opening a modal to pick from 'Moje filmy'. Player 1 is Cyan, Player 2 is Pink. Center 'START' button unlocks when both selected."
+    },
+    {
+      "name": "Mini-Games (Split-Screen)",
+      "purpose": "Arcade duels (Cymbergaj, Refleks, Wyścig tapania, Quiz) determining the winner.",
+      "states": {
+        "loading": "Countdown 3,2,1...",
+        "empty": "Not applicable",
+        "error": "Not applicable"
+      },
+      "layout": "Strict vertical split-screen. Device placed between players. Top player UI rotated 180°. Minimalist HUD (only scores at the center line). Action buttons pushed to the absolute top and bottom edges (thumb zones). Bright neon colors for active states."
+    },
+    {
+      "name": "Scoreboard & Winner",
+      "purpose": "Declares the winning movie for tonight.",
+      "states": {
+        "loading": "Calculating...",
+        "empty": "Not applicable",
+        "error": "Not applicable"
+      },
+      "layout": "Cinematic full-screen reveal. Winner's movie poster as blurred background. Large Bebas Neue text 'WYGRYWA!'. The movie card is presented with a neon glowing borderStrong. Bottom sticky CTA: 'Zapisz w historii'."
+    },
+    {
+      "name": "Historia",
+      "purpose": "Ranking and history of past duels.",
+      "states": {
+        "loading": "Spinner",
+        "empty": "Icon of a trophy, 'Brak rozegranych pojedynków', CTA to start one.",
+        "error": "Message + Retry."
+      },
+      "layout": "Single column list. Minimum 56pt tappable height. Leading visual (winner movie poster thumbnail) + Title (Winner vs Loser scores) + Date. Score highlights in Neon Pink or Cyan."
+    }
+  ],
+  "images": {
+    "swipe_card_poster_placeholder": {
+      "url": "https://images.unsplash.com/photo-1782900032966-0429413139ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNTl8MHwxfHNlYXJjaHwxfHxzdHlsaXplZCUyMG1vdmllJTIwcG9zdGVyJTIwaWxsdXN0cmF0aW9ufGVufDB8fHx8MTc5Mjk1NzgwNHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Stylized Movie Poster"
+    },
+    "duel_background": {
+      "url": "https://images.unsplash.com/photo-1572289758057-3e0f4327833b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwxfHxyZXRybyUyMG5lb24lMjBhcmNhZGUlMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc5Mjk1NzgwNHww&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1558324190-c940eb141401?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwyfHxyZXRybyUyMG5lb24lMjBhcmNhZGUlMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc5Mjk1NzgwNHww&ixlib=rb-4.1.0&q=85",
+      "alt": "Retro neon arcade background"
+    }
+  },
+  "haptics": {
+    "swipe_right": "success",
+    "swipe_left": "light",
+    "minigame_tap": "medium",
+    "air_hockey_hit": "heavy",
+    "winner_reveal": "success"
+  },
+  "instructions_to_main_agent": [
+    "Follow '7 Dark-First Utility' principles. Maintain high contrast using the deep obsidian backgrounds and neon electric cyan/pink accents.",
+    "For the split-screen Mini-Games, ergonomics are critical. Top half MUST be rotated 180 degrees using React Native's `transform: [{ rotate: '180deg' }]`.",
+    "Ensure action buttons (like air hockey paddle area or tap race buttons) are at the extreme top and bottom edges (thumb zones), leaving the center clear.",
+    "Do NOT use external APIs for the movies. Use a hardcoded Polish array of ~40 famous movies with local stylized posters (use provided Unsplash placeholders if necessary).",
+    "For the Swipe Cards, MUST use a gradient scrim (transparent to >=70% surfaceInverse) at the bottom before rendering the text metadata over the image.",
+    "Do NOT use any colors from the banned list (e.g. indigo, purple, royal blue). Use Electric Cyan (#00e5ff) for Player 1 and Neon Pink (#ff007f) for Player 2.",
+    "Use Bebas Neue (condensed high impact) for all numeric scores, countdowns, and major headings. Use DM Sans for body text.",
+    "Add 'Pojedynek' action as a FAB or sticky button in the 'Moje filmy' screen.",
+    "Implement the single device co-op games using purely frontend state logic and React Native gestures (PanGestureHandler for air hockey, TapGestureHandler for tap race)."
+  ]
+}
